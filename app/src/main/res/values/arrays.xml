@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="conversion_categories">
+        <item>Length</item>
+        <item>Weight</item>
+        <item>Temperature</item>
+        <item>Area</item>
+        <item>Speed</item>
+    </string-array>
+    <string-array name="length_units">
+        <item>Meters</item>
+        <item>Kilometers</item>
+        <item>Feet</item>
+        <item>Inches</item>
+        <item>Miles</item>
+    </string-array>
+    <string-array name="weight_units">
+        <item>Kilograms</item>
+        <item>Grams</item>
+        <item>Pounds</item>
+        <item>Ounces</item>
+    </string-array>
+    <string-array name="temperature_units">
+        <item>Celsius</item>
+        <item>Fahrenheit</item>
+        <item>Kelvin</item>
+    </string-array>
+    <string-array name="area_units">
+        <item>Square Meters</item>
+        <item>Square Kilometers</item>
+        <item>Square Feet</item>
+        <item>Acres</item>
+    </string-array>
+    <string-array name="speed_units">
+        <item>Meters per second</item>
+        <item>Kilometers per hour</item>
+        <item>Miles per hour</item>
+        <item>Knots</item>
+    </string-array>
+</resources>
