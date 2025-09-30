@@ -36,7 +36,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/selectCategoryTextView" />
 
-    <!-- Section for From/To Spinners rewritten without nested LinearLayout -->
     <TextView
         android:id="@+id/fromLabelTextView"
         android:layout_width="wrap_content"
@@ -75,7 +74,6 @@
         app:layout_constraintStart_toEndOf="@+id/fromUnitSpinner"
         app:layout_constraintTop_toBottomOf="@id/toLabelTextView" />
 
-
     <TextView
         android:id="@+id/enterValueTextView"
         android:layout_width="wrap_content"
@@ -100,11 +98,23 @@
         android:id="@+id/convertButton"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="16dp"
         android:text="@string/convert"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/valueEditText" />
+
+    <Button
+        android:id="@+id/viewHistoryButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        style="?android:attr/borderlessButtonStyle"
+        android:text="@string/view_history"
+        android:textColor="?attr/colorAccent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/convertButton" />
 
     <TextView
         android:id="@+id/resultLabelTextView"
@@ -114,15 +124,17 @@
         android:text="@string/result"
         android:textSize="16sp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/convertButton" />
+        app:layout_constraintTop_toBottomOf="@id/viewHistoryButton" />
 
     <TextView
         android:id="@+id/resultTextView"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="#f0f0f0"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/result_background"
         android:gravity="center"
         android:padding="8dp"
+        android:textColor="@android:color/black"
         android:textSize="28sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
@@ -130,26 +142,4 @@
         app:layout_constraintTop_toBottomOf="@id/resultLabelTextView"
         tools:text="100.0" />
 
-    <TextView
-        android:id="@+id/historyTitleTextView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/conversion_history"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/resultTextView" />
-
-    <ListView
-        android:id="@+id/historyListView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/historyTitleTextView" />
-
 </androidx.constraintlayout.widget.ConstraintLayout>
-

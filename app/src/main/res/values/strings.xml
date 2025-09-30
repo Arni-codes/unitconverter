@@ -8,6 +8,7 @@
     <string name="value_hint">e.g., 10</string>
     <string name="convert">Convert</string>
     <string name="result">Result:</string>
-    <string name="conversion_history">Conversion History</string>
+    <string name="view_history">View History</string>
+    <string name="clear_history">Clear History</string>
     <string name="app_logo">Logo</string>
 </resources>
