@@ -1,14 +1,24 @@
 package com.example.unitconverter;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -22,6 +32,7 @@ public class MainActivity extends AppCompatActivity {
     private Spinner categorySpinner, fromUnitSpinner, toUnitSpinner;
     private EditText valueEditText;
     private Button convertButton, viewHistoryButton;
+    private ImageButton swapButton, copyButton, clearInputButton;
     private TextView resultTextView;
 
     private HistoryDbHelper mDbHelper;
@@ -39,17 +50,15 @@ public class MainActivity extends AppCompatActivity {
         convertButton = findViewById(R.id.convertButton);
         viewHistoryButton = findViewById(R.id.viewHistoryButton);
         resultTextView = findViewById(R.id.resultTextView);
+        swapButton = findViewById(R.id.swapButton);
+        copyButton = findViewById(R.id.copyButton);
+        clearInputButton = findViewById(R.id.clearInputButton);
 
         mDbHelper = new HistoryDbHelper(this);
 
         setupCategorySpinner();
-
-        convertButton.setOnClickListener(v -> performConversion());
-
-        viewHistoryButton.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, HistoryActivity.class);
-            startActivity(intent);
-        });
+        setupActionButtons();
+        setupInputWatcher();
     }
 
     private void setupCategorySpinner() {
@@ -68,26 +77,63 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void setupActionButtons() {
+        convertButton.setOnClickListener(v -> performConversion());
+
+        viewHistoryButton.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, HistoryActivity.class);
+            startActivity(intent);
+        });
+
+        swapButton.setOnClickListener(v -> {
+            int fromPosition = fromUnitSpinner.getSelectedItemPosition();
+            int toPosition = toUnitSpinner.getSelectedItemPosition();
+            fromUnitSpinner.setSelection(toPosition);
+            toUnitSpinner.setSelection(fromPosition);
+        });
+
+        copyButton.setOnClickListener(v -> {
+            String result = resultTextView.getText().toString();
+            if (!result.isEmpty() && !result.equals("Result")) {
+                ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                ClipData clip = ClipData.newPlainText("conversion_result", result);
+                clipboard.setPrimaryClip(clip);
+                Toast.makeText(this, "Result copied to clipboard!", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Nothing to copy", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        clearInputButton.setOnClickListener(v -> valueEditText.setText(""));
+    }
+
+    private void setupInputWatcher() {
+        valueEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (s.length() > 0) {
+                    clearInputButton.setVisibility(View.VISIBLE);
+                } else {
+                    clearInputButton.setVisibility(View.GONE);
+                }
+            }
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+    }
+
     private void updateUnitSpinners(int categoryPosition) {
         int unitArrayResourceId;
         switch (categoryPosition) {
-            case 0: // Length
-                unitArrayResourceId = R.array.units_length;
-                break;
-            case 1: // Weight
-                unitArrayResourceId = R.array.units_weight;
-                break;
-            case 2: // Temperature
-                unitArrayResourceId = R.array.units_temperature;
-                break;
-            case 3: // Area
-                unitArrayResourceId = R.array.units_area;
-                break;
-            case 4: // Speed
-                unitArrayResourceId = R.array.units_speed;
-                break;
-            default:
-                unitArrayResourceId = R.array.units_length; // Default case
+            case 0: unitArrayResourceId = R.array.units_length; break;
+            case 1: unitArrayResourceId = R.array.units_weight; break;
+            case 2: unitArrayResourceId = R.array.units_temperature; break;
+            case 3: unitArrayResourceId = R.array.units_area; break;
+            case 4: unitArrayResourceId = R.array.units_speed; break;
+            default: unitArrayResourceId = R.array.units_length;
         }
 
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
@@ -115,6 +161,11 @@ public class MainActivity extends AppCompatActivity {
             DecimalFormat df = new DecimalFormat("#.####");
             resultTextView.setText(df.format(result));
 
+            // Animate result
+            Animation fadeIn = AnimationUtils.loadAnimation(this, R.anim.fade_in);
+            resultTextView.startAnimation(fadeIn);
+            copyButton.setVisibility(View.VISIBLE);
+
             saveConversion(value, fromUnit, result, toUnit);
 
         } catch (NumberFormatException e) {
@@ -123,43 +174,26 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private double convert(double value, String fromUnit, String toUnit, String category) {
-        if (fromUnit.equals(toUnit)) {
-            return value;
-        }
+        if (fromUnit.equals(toUnit)) return value;
 
-        // Handle temperature separately due to non-linear conversion
-        if (category.equals("Temperature")) {
-            return convertTemperature(value, fromUnit, toUnit);
-        }
+        if (category.equals("Temperature")) return convertTemperature(value, fromUnit, toUnit);
 
-        // For other units, use a factor-based conversion
         double fromFactor = getConversionFactor(fromUnit, category);
         double toFactor = getConversionFactor(toUnit, category);
 
-        // Convert 'fromUnit' to the base unit, then convert from base unit to 'toUnit'
         double valueInBaseUnit = value * fromFactor;
         return valueInBaseUnit / toFactor;
     }
 
     private double convertTemperature(double value, String from, String to) {
-        // Convert input to Celsius first, as it's a good base
         double valueInCelsius;
-        if (from.equals("Celsius")) {
-            valueInCelsius = value;
-        } else if (from.equals("Fahrenheit")) {
-            valueInCelsius = (value - 32) * 5 / 9;
-        } else { // Kelvin
-            valueInCelsius = value - 273.15;
-        }
+        if (from.equals("Celsius")) valueInCelsius = value;
+        else if (from.equals("Fahrenheit")) valueInCelsius = (value - 32) * 5 / 9;
+        else valueInCelsius = value - 273.15;
 
-        // Now convert from Celsius to the target unit
-        if (to.equals("Celsius")) {
-            return valueInCelsius;
-        } else if (to.equals("Fahrenheit")) {
-            return (valueInCelsius * 9 / 5) + 32;
-        } else { // Kelvin
-            return valueInCelsius + 273.15;
-        }
+        if (to.equals("Celsius")) return valueInCelsius;
+        else if (to.equals("Fahrenheit")) return (valueInCelsius * 9 / 5) + 32;
+        else return valueInCelsius + 273.15;
     }
 
     private double getConversionFactor(String unit, String category) {
@@ -190,7 +224,7 @@ public class MainActivity extends AppCompatActivity {
                 if (unit.equals("Miles/hour")) return 0.44704;
                 break;
         }
-        return 1.0; // Default factor
+        return 1.0;
     }
 
     private void saveConversion(double fromValue, String fromUnit, double toValue, String toUnit) {
@@ -200,7 +234,6 @@ public class MainActivity extends AppCompatActivity {
         values.put(HistoryEntry.COLUMN_NAME_FROM_UNIT, fromUnit);
         values.put(HistoryEntry.COLUMN_NAME_TO_VALUE, toValue);
         values.put(HistoryEntry.COLUMN_NAME_TO_UNIT, toUnit);
-
         db.insert(HistoryEntry.TABLE_NAME, null, values);
     }
 

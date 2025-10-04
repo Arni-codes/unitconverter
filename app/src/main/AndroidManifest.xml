@@ -13,6 +13,7 @@
         android:theme="@style/Theme.UnitConverter"
         tools:targetApi="31">
 
+        <!-- This is the LAUNCHER activity, the first screen the user sees. -->
         <activity
             android:name=".SplashActivity"
             android:exported="true">
@@ -22,11 +23,13 @@
             </intent-filter>
         </activity>
 
+        <!-- This is the main screen of the app. -->
         <activity
             android:name=".MainActivity"
             android:exported="false">
         </activity>
 
+        <!-- THIS IS THE NEWLY ADDED ACTIVITY DECLARATION THAT FIXES THE CRASH -->
         <activity
             android:name=".HistoryActivity"
             android:exported="false"
