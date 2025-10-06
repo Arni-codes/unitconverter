@@ -1,7 +1,5 @@
 package com.example.unitconverter;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ContentValues;
@@ -23,6 +21,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+
 import com.example.unitconverter.data.HistoryContract.HistoryEntry;
 import com.example.unitconverter.data.HistoryDbHelper;
 import java.text.DecimalFormat;

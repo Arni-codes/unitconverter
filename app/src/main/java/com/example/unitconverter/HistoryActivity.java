@@ -70,10 +70,12 @@ public class HistoryActivity extends AppCompatActivity {
             findViewById(R.id.clearHistoryButton).setVisibility(View.VISIBLE);
         }
 
-        String[] columns = new String[cursor.getColumnCount()];
-        int[] to = new int[cursor.getColumnCount()];
+        // ** THE FIX IS HERE **
+        // We must tell the adapter which columns to expect, even with a ViewBinder.
+        String[] fromColumns = { HistoryEntry.COLUMN_NAME_FROM_UNIT };
+        int[] toViews = { R.id.history_text_view };
 
-        adapter = new SimpleCursorAdapter(this, R.layout.list_item_history, cursor, columns, to, 0);
+        adapter = new SimpleCursorAdapter(this, R.layout.list_item_history, cursor, fromColumns, toViews, 0);
 
         adapter.setViewBinder((view, cursor1, columnIndex) -> {
             if (view.getId() == R.id.history_text_view) {
